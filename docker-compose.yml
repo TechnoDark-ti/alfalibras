@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - RAW_DATA_DIR=/app/ml_pipeline/data/raw
+    volumes:
+      - ./apps/backend/app:/app/app
+      - ./ml_pipeline:/app/ml_pipeline
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "1420:1420"
+    environment:
+      - VITE_WS_URL=ws://localhost:8000/api/v1/ws_stream
+    volumes:
+      - ./apps/frontend/src:/app/src
+    depends_on:
+      - backend
